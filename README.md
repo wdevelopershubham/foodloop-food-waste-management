@@ -101,6 +101,18 @@ Register a Donor, an NGO and a Volunteer (use private windows).
 - **Lifecycle rules:** every status change goes through `DonationService`, so a donation cannot skip steps.
 - **Surplus model:** gradient boosting trained on day of week, month, event flag and prepared quantity.
 
+## Free deployment (Netlify + Render + Aiven)
+
+This is a 3-part app (static frontend, Java API, MySQL). Netlify hosts only the frontend.
+
+1. **Database (Aiven free MySQL)**: create a MySQL service, run `database/init.sql`, note host/port/db/user/password.  
+   Set backend `SPRING_DATASOURCE_URL` like `jdbc:mysql://HOST:PORT/foodloop_db?sslMode=REQUIRED`.
+2. **Backend (Render free Web Service)**: connect this GitHub repo, Render will detect `render.yaml` (Docker, `backend/`). Set env vars: `SPRING_DATASOURCE_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_PASSWORD`, `APP_CORS_ALLOWED_ORIGINS=https://<your-netlify-site>.netlify.app` (optional `ML_URL`). Health check: `/api/health`.
+3. **Frontend (Netlify)**: connect this GitHub repo. `netlify.toml` is preconfigured (`base=frontend`, build `npm run build`, publish `dist`). Edit `netlify.toml` redirect `to` to your Render backend URL (`https://<your-backend>.onrender.com/api/:splat`), or set `VITE_API_URL` in Netlify env and remove the `/api/*` redirect.
+4. Push these files to GitHub, then trigger deploys. First Render free boot may take ~1 minute.
+
+Notes: set real `JWT_SECRET`/`ADMIN_PASSWORD`. ML service is optional (backend falls back). Keep `ML_URL` empty unless you deploy `ml-service/` separately (Render Python service).
+
 ## Notes
 
 - The ML training data is **synthetic** (`ml-service/train.py`). Replace `data/daily_food_records.csv` with real records and retrain for real use.
