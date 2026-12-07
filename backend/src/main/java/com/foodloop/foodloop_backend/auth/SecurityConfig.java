@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000,https://*.netlify.app}")
     private String allowedOrigins;
 
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }

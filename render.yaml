@@ -20,6 +20,6 @@ services:
       - key: SPRING_DATASOURCE_URL
         sync: false
       - key: APP_CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://*.netlify.app,http://localhost:5173
       - key: ML_URL
         sync: false
